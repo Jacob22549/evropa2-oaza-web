@@ -9,14 +9,15 @@
   const loginView = $("loginView");
   const playerApp = $("playerApp");
   const connectionState = $("connectionState");
-  const loginForm = $("loginForm");
-  const loginButton = $("loginButton");
   const loginMessage = $("loginMessage");
   const playerMessage = $("playerMessage");
   const stationSelect = $("stationSelect");
+  const guildSelect = $("guildSelect");
+  const channelSelect = $("channelSelect");
 
   let refreshTimer = null;
   let busy = false;
+  let loadingGuilds = false;
 
   function setMessage(element, message, isError = false) {
     element.textContent = message || "";
@@ -38,9 +39,10 @@
   function showPlayer() {
     loginView.hidden = true;
     playerApp.hidden = false;
-    connectionState.textContent = "Ověřuji spojení…";
+    connectionState.textContent = "Načítám servery…";
     connectionState.classList.remove("is-online");
     if (!refreshTimer) refreshTimer = window.setInterval(refreshStatus, 6000);
+    showLoggedInUser();
   }
 
   async function request(path, options = {}, useToken = true) {
@@ -76,8 +78,8 @@
       issuer: "Přihlášení nepocházelo z Discordu.",
       oauth: "Discord přihlášení se nepodařilo. Zkus to znovu.",
       profile: "Nepodařilo se načíst Discord profil.",
-      guild_config: "Bot nemá správně nastavený Discord server pro ověření členství.",
-      not_member: "Pro použití OÁZA PLAYER se nejdřív připoj na náš Discord server."
+      guild_config: "Nepodařilo se ověřit Discord server.",
+      not_member: "Pro použití OÁZA PLAYER se nejdřív připoj na Discord server."
     };
     return messages[code] || "Přihlášení se nepodařilo. Zkus to znovu.";
   }
@@ -128,6 +130,88 @@
     }
   }
 
+  function fillSelect(select, items, placeholder) {
+    select.replaceChildren();
+    if (!items.length) {
+      const option = document.createElement("option");
+      option.value = "";
+      option.textContent = placeholder;
+      select.append(option);
+      select.disabled = true;
+      return;
+    }
+
+    items.forEach((item) => {
+      const option = document.createElement("option");
+      option.value = item.id;
+      option.textContent = item.name;
+      select.append(option);
+    });
+    select.disabled = false;
+  }
+
+  async function loadGuilds() {
+    if (loadingGuilds || !sessionStorage.getItem(TOKEN_KEY)) return;
+    loadingGuilds = true;
+    guildSelect.disabled = true;
+    channelSelect.disabled = true;
+    setMessage(playerMessage, "Načítám Discord servery…");
+
+    try {
+      const result = await request("/api/control/guilds");
+      const guilds = Array.isArray(result.guilds) ? result.guilds : [];
+      fillSelect(guildSelect, guilds, "Bot není na žádném tvém serveru");
+      if (!guilds.length) {
+        fillSelect(channelSelect, [], "Nejdřív přidej OÁZA PLAYER na server");
+        connectionState.textContent = "Žádný dostupný server";
+        setMessage(playerMessage, "OÁZA PLAYER zatím není přidaný na žádný z tvých serverů.", true);
+        renderStatus(null);
+        return;
+      }
+
+      if (!guilds.some((guild) => guild.id === guildSelect.value)) {
+        guildSelect.value = guilds[0].id;
+      }
+
+      await loadChannels();
+      setMessage(playerMessage, "");
+    } catch (error) {
+      setMessage(playerMessage, error.message, true);
+    } finally {
+      loadingGuilds = false;
+    }
+  }
+
+  async function loadChannels() {
+    const guildId = guildSelect.value;
+    if (!guildId) {
+      fillSelect(channelSelect, [], "Nejdřív vyber server");
+      return;
+    }
+
+    channelSelect.disabled = true;
+    setMessage(playerMessage, "Načítám hlasové kanály…");
+    try {
+      const result = await request("/api/control/channels?guildId=" + encodeURIComponent(guildId));
+      const channels = Array.isArray(result.channels) ? result.channels : [];
+      const formatted = channels.map((channel) => ({
+        id: channel.id,
+        name: channel.category ? channel.category + " / " + channel.name : channel.name
+      }));
+      fillSelect(channelSelect, formatted, "Žádný dostupný hlasový kanál");
+      if (!channels.length) {
+        setMessage(playerMessage, "Na tomto serveru nemáš přístup k žádnému hlasovému kanálu, kam se může připojit bot.", true);
+        renderStatus(null);
+      } else {
+        setMessage(playerMessage, "");
+        await refreshStatus();
+      }
+    } catch (error) {
+      fillSelect(channelSelect, [], "Kanály se nepodařilo načíst");
+      setMessage(playerMessage, error.message, true);
+    }
+  }
+
   function renderQueue(items) {
     const list = $("queueList");
     list.replaceChildren();
@@ -169,6 +253,21 @@
   }
 
   function renderStatus(status) {
+    if (!status) {
+      connectionState.textContent = "Vyber server a kanál";
+      connectionState.classList.remove("is-online");
+      $("modeLabel").textContent = "PŘEHRÁVAČ PŘIPRAVEN";
+      $("currentTitle").textContent = "Zatím nic nehraje";
+      $("currentAuthor").textContent = "Vyber server a hlasový kanál.";
+      $("voiceInfo").textContent = "";
+      $("pauseButton").disabled = true;
+      $("resumeButton").disabled = true;
+      $("skipButton").disabled = true;
+      $("stopButton").disabled = true;
+      renderQueue([]);
+      return;
+    }
+
     if (!status.botOnline) {
       connectionState.textContent = "Bot je offline";
       connectionState.classList.remove("is-online");
@@ -177,10 +276,6 @@
         ? (status.paused ? "Pozastaveno" : "Právě hraje")
         : "Bot je online";
       connectionState.classList.add("is-online");
-    }
-
-    if (status.configured === false) {
-      setMessage(playerMessage, "Webové ovládání zatím není celé nastavené na hostingu bota.", true);
     }
 
     const current = status.current;
@@ -193,7 +288,7 @@
       status.mode === "radio" ? "Živé vysílání" : "Přehraj skladbu nebo vyber rádio."
     );
     $("voiceInfo").textContent = status.voiceChannel
-      ? "Discord: " + status.voiceChannel
+      ? "Discord hlasový kanál: " + status.voiceChannel
       : "Zvuk se přehrává v nastaveném hlasovém kanálu Discordu.";
     showLoggedInUser();
 
@@ -206,9 +301,11 @@
   }
 
   async function refreshStatus() {
-    if (!sessionStorage.getItem(TOKEN_KEY) || busy) return;
+    const token = sessionStorage.getItem(TOKEN_KEY);
+    const guildId = guildSelect.value;
+    if (!token || !guildId || busy) return;
     try {
-      const status = await request("/api/control/status");
+      const status = await request("/api/control/status?guildId=" + encodeURIComponent(guildId));
       renderStatus(status);
     } catch (error) {
       if (sessionStorage.getItem(TOKEN_KEY)) {
@@ -217,12 +314,28 @@
     }
   }
 
-  async function runAction(path, body, successMessage) {
+  async function runAction(path, body = {}, successMessage) {
     if (busy) return;
+    const guildId = guildSelect.value;
+    const channelId = channelSelect.value;
+    if (!guildId) {
+      setMessage(playerMessage, "Nejdřív vyber Discord server.", true);
+      return;
+    }
+
+    const payload = { ...body, guildId };
+    if (path === "/api/control/play" || path === "/api/control/radio") {
+      if (!channelId) {
+        setMessage(playerMessage, "Vyber hlasový kanál, kam se má bot připojit.", true);
+        return;
+      }
+      payload.channelId = channelId;
+    }
+
     busy = true;
     setMessage(playerMessage, "Provádím požadavek…");
     try {
-      await request(path, { method: "POST", body });
+      await request(path, { method: "POST", body: payload });
       setMessage(playerMessage, successMessage || "Hotovo.");
     } catch (error) {
       setMessage(playerMessage, error.message, true);
@@ -231,6 +344,15 @@
     }
     await refreshStatus();
   }
+
+  guildSelect.addEventListener("change", async () => {
+    renderStatus(null);
+    await loadChannels();
+  });
+
+  loginView.querySelector("#discordLoginButton")?.addEventListener("click", () => {
+    setMessage(loginMessage, "Přesměrovávám na Discord…");
+  });
 
   $("playForm").addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -260,13 +382,13 @@
   (async () => {
     const handledOAuthRedirect = await completeDiscordRedirect();
     if (handledOAuthRedirect) {
-      if (sessionStorage.getItem(TOKEN_KEY)) await refreshStatus();
+      if (sessionStorage.getItem(TOKEN_KEY)) await loadGuilds();
       return;
     }
 
     if (sessionStorage.getItem(TOKEN_KEY)) {
       showPlayer();
-      await refreshStatus();
+      await loadGuilds();
     } else {
       showLogin();
     }
