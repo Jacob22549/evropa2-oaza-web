@@ -1025,3 +1025,243 @@ body:has(#about:target)::after {
     animation: none !important;
   }
 }
+
+
+/* =========================================================
+   OÁZA PLAYER – WEBOVÉ OVLÁDÁNÍ
+   ========================================================= */
+.player-page { padding-bottom: 30px; }
+.player-hero { padding-bottom: 45px; }
+.player-panel {
+  margin: 0 0 35px;
+  padding: 28px;
+  border: 1px solid #5b427d;
+  border-radius: 20px;
+  background: linear-gradient(145deg, #17152aee, #0d1421f2);
+  box-shadow: 0 20px 70px #0006, 0 0 50px #963cff18;
+  backdrop-filter: blur(14px);
+}
+.player-panel-head, .player-queue-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+}
+.player-panel-head h2, .player-module h3 {
+  font: 700 25px 'Space Grotesk';
+  margin: 8px 0 0;
+}
+.player-state {
+  padding: 8px 13px;
+  border: 1px solid #ffffff25;
+  border-radius: 30px;
+  color: #c4bfd8;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.player-state.is-online {
+  border-color: #3be5a655;
+  color: #83f3bd;
+  background: #35e89b12;
+}
+.player-login {
+  max-width: 470px;
+  margin: 35px auto 15px;
+  padding: 30px;
+  border: 1px solid #ffffff1b;
+  border-radius: 16px;
+  background: #ffffff06;
+  text-align: center;
+}
+.player-login-icon {
+  width: 54px;
+  height: 54px;
+  margin: auto;
+  display: grid;
+  place-items: center;
+  border-radius: 15px;
+  color: #b985ff;
+  background: #a855f722;
+  font-size: 31px;
+}
+.player-login h3 {
+  font: 700 23px 'Space Grotesk';
+  margin: 17px 0 8px;
+}
+.player-login .muted, .player-help {
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.player-login-form {
+  margin-top: 24px;
+  display: grid;
+  gap: 10px;
+  text-align: left;
+}
+.player-login-form label, .player-play-form label, .player-radio-form label {
+  color: #d7d2e8;
+  font-size: 12px;
+  font-weight: 700;
+}
+.player-login-form input, .player-input-row input, .player-input-row select {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid #ffffff2a;
+  border-radius: 9px;
+  outline: none;
+  background: #090a16;
+  color: var(--text);
+  font: inherit;
+}
+.player-login-form input:focus, .player-input-row input:focus, .player-input-row select:focus {
+  border-color: #ac69ef;
+  box-shadow: 0 0 0 3px #a855f722;
+}
+.player-login-form .btn { margin-top: 5px; cursor: pointer; border: 0; color: white; }
+.player-login-form .btn:disabled { opacity: .6; cursor: wait; }
+.player-message {
+  min-height: 20px;
+  margin: 15px 0 0;
+  color: #8fe6bd;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.player-message.is-error { color: #ff9aab; }
+.player-now {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+  padding: 24px;
+  border: 1px solid #7649a4;
+  border-radius: 15px;
+  background: radial-gradient(ellipse at 10% 10%, #a855f72a, transparent 55%), linear-gradient(110deg, #211438, #101c2a);
+}
+.player-now-label {
+  display: flex;
+  align-items: center;
+  color: #d9b8ff;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+.player-now h3 {
+  margin: 13px 0 5px;
+  font: 700 clamp(21px, 3vw, 29px) 'Space Grotesk';
+  overflow-wrap: anywhere;
+}
+.player-now .muted { margin: 0; font-size: 13px; }
+.player-voice-info { margin: 13px 0 0; color: #77e7d8; font-size: 11px; }
+.player-logout {
+  padding: 8px 12px;
+  border: 1px solid #ffffff2c;
+  border-radius: 8px;
+  background: #ffffff08;
+  color: #d2cde1;
+  cursor: pointer;
+  font: inherit;
+  font-size: 11px;
+}
+.player-grid {
+  display: grid;
+  grid-template-columns: 1.1fr .9fr;
+  gap: 18px;
+  margin-top: 18px;
+}
+.player-module {
+  padding: 24px;
+  border: 1px solid #ffffff1c;
+  border-radius: 15px;
+  background: #090d19aa;
+  min-width: 0;
+}
+.player-module h3 { font-size: 21px; margin: 7px 0 18px; }
+.player-play-form, .player-radio-form { display: grid; gap: 9px; }
+.player-input-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+.player-input-row .btn {
+  border: 0;
+  color: white;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.player-radio-form select { flex: 1; }
+.player-help { margin: 9px 0 0; }
+.player-separator { height: 1px; margin: 25px 0; background: #ffffff18; }
+.player-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
+}
+.player-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 13px;
+  border: 1px solid #ffffff27;
+  border-radius: 9px;
+  color: #f0eafa;
+  background: #ffffff09;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+}
+.player-control:hover:not(:disabled), .player-logout:hover { border-color: #b779f0; }
+.player-control:disabled { opacity: .35; cursor: not-allowed; }
+.player-control.danger { color: #ff9aaa; }
+.queue-count {
+  min-width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 30px;
+  color: #e4caff;
+  background: #a855f72a;
+  font-size: 12px;
+  font-weight: 800;
+}
+.player-queue {
+  padding: 0 0 0 25px;
+  margin: 18px 0 0;
+  color: #d7d1e5;
+}
+.player-queue li {
+  padding: 12px 0 12px 5px;
+  border-bottom: 1px solid #ffffff12;
+  font-size: 13px;
+}
+.player-queue li strong, .player-queue li span { display: block; }
+.player-queue li span { margin-top: 4px; color: #9691ac; font-size: 11px; }
+.player-queue .queue-empty { color: #918ca6; font-size: 12px; }
+.player-footnote {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: 760px;
+  margin: 0 auto 60px;
+  color: #a9a4bd;
+  font-size: 12px;
+  line-height: 1.7;
+}
+.player-footnote span { color: var(--cyan); font-size: 24px; }
+.player-footnote p { margin: 0; }
+[hidden] { display: none !important; }
+
+@media(max-width:760px) {
+  .player-panel { padding: 18px; }
+  .player-login { padding: 22px 17px; }
+  .player-now { padding: 18px; }
+  .player-grid { grid-template-columns: 1fr; }
+  .player-module { padding: 19px; }
+  .player-input-row { flex-direction: column; }
+  .player-input-row .btn { min-height: 45px; }
+  .player-controls { display: grid; grid-template-columns: 1fr 1fr; }
+  .player-control { justify-content: center; }
+}
