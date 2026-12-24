@@ -162,12 +162,12 @@
     try {
       await request(path, { method: "POST", body });
       setMessage(playerMessage, successMessage || "Hotovo.");
-      await refreshStatus();
     } catch (error) {
       setMessage(playerMessage, error.message, true);
     } finally {
       busy = false;
     }
+    await refreshStatus();
   }
 
   loginForm.addEventListener("submit", async (event) => {
@@ -190,7 +190,6 @@
       $("controlPassword").value = "";
       setMessage(loginMessage, "");
       showPlayer();
-      await refreshStatus();
     } catch (error) {
       setMessage(loginMessage, error.message, true);
     } finally {
@@ -198,6 +197,7 @@
       loginButton.disabled = false;
       loginButton.innerHTML = 'Přihlásit se <span>→</span>';
     }
+    if (sessionStorage.getItem(TOKEN_KEY)) await refreshStatus();
   });
 
   $("playForm").addEventListener("submit", async (event) => {
