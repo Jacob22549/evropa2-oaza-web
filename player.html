@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#090914">
   <meta name="description" content="OÁZA PLAYER – webové ovládání hudby a rádia na Discordu.">
+  <meta name="referrer" content="no-referrer">
   <link rel="icon" href="favicon.ico" type="image/x-icon">
   <title>OÁZA PLAYER – webový přehrávač | OÁZA HUB</title>
   <link rel="stylesheet" href="style.css">
@@ -38,14 +39,10 @@
     </div>
 
     <div class="player-login" id="loginView">
-      <div class="player-login-icon">⌑</div>
-      <h3>Přihlášení k přehrávači</h3>
-      <p class="muted">Ovládání je chráněné heslem. Heslo ověřuje server bota a není uložené ve veřejných souborech webu.</p>
-      <form id="loginForm" class="player-login-form">
-        <label for="controlPassword">Přístupové heslo</label>
-        <input id="controlPassword" name="password" type="password" autocomplete="current-password" required maxlength="200" placeholder="Zadej přístupové heslo">
-        <button class="btn primary" id="loginButton" type="submit">Přihlásit se <span>→</span></button>
-      </form>
+      <div class="player-login-icon">◉</div>
+      <h3>Přihlas se přes Discord</h3>
+      <p class="muted">Bez vlastního hesla pro web. Přihlášení proběhne bezpečně na oficiální stránce Discordu.</p>
+      <a class="btn primary discord-login-button" id="discordLoginButton" href="https://j2z3k0qhnw.apps.bot-hosting.cloud/api/auth/discord">Přihlásit přes Discord <span>→</span></a>
       <p class="player-message" id="loginMessage" role="status" aria-live="polite"></p>
     </div>
 
@@ -56,9 +53,30 @@
           <h3 id="currentTitle">Zatím nic nehraje</h3>
           <p id="currentAuthor" class="muted">Přehraj skladbu nebo vyber rádio.</p>
           <p id="voiceInfo" class="player-voice-info">Discord hlasový kanál</p>
+          <p id="loggedInAs" class="player-user-info"></p>
         </div>
         <button class="player-logout" id="logoutButton" type="button">Odhlásit</button>
       </div>
+
+      <section class="player-module player-selection">
+        <div class="eyebrow">SERVER & VOICE CHANNEL</div>
+        <h3>Kde chceš přehrávat?</h3>
+        <div class="player-select-grid">
+          <div class="player-field">
+            <label for="guildSelect">Discord server</label>
+            <select id="guildSelect" aria-label="Discord server">
+              <option value="">Načítám servery…</option>
+            </select>
+          </div>
+          <div class="player-field">
+            <label for="channelSelect">Hlasový kanál</label>
+            <select id="channelSelect" aria-label="Hlasový kanál" disabled>
+              <option value="">Nejdřív vyber server</option>
+            </select>
+          </div>
+        </div>
+        <p class="player-help">Zobrazí se servery, kde jsi členem a kde je OÁZA PLAYER přidaný. Hlasové kanály se filtrují podle oprávnění.</p>
+      </section>
 
       <div class="player-grid">
         <section class="player-module">
