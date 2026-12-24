@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#090914">
+  <meta name="description" content="OÁZA PLAYER – webové ovládání hudby a rádia na Discordu.">
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <title>OÁZA PLAYER – webový přehrávač | OÁZA HUB</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="player.js" defer></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html"><span class="brand-mark">✦</span> OÁZA HUB</a>
+  <nav>
+    <a href="evropa2.html">Evropa 2</a>
+    <a href="player.html" class="active">Player</a>
+    <a href="oaza.html">Oáza všehodruhu</a>
+  </nav>
+  <a class="nav-cta" href="index.html">Domů <span>↗</span></a>
+</header>
+
+<main class="subpage player-page">
+  <section class="subhero player-hero">
+    <div class="eyebrow"><span class="pulse"></span> OÁZA PLAYER • WEB CONTROL</div>
+    <h1>Hudba pod<br><span class="gradient">tvojí kontrolou.</span></h1>
+    <p class="lead">Spouštěj YouTube skladby, vybírej rádio a ovládej frontu přímo z webu. OÁZA PLAYER přehrává zvuk ve svém nastaveném hlasovém kanálu na Discordu.</p>
+  </section>
+
+  <section class="player-panel" aria-label="Ovládání OÁZA PLAYER">
+    <div class="player-panel-head">
+      <div>
+        <div class="card-tag">REMOTE PLAYER</div>
+        <h2>Ovládací centrum</h2>
+      </div>
+      <span class="player-state" id="connectionState">Nepřipojeno</span>
+    </div>
+
+    <div class="player-login" id="loginView">
+      <div class="player-login-icon">⌑</div>
+      <h3>Přihlášení k přehrávači</h3>
+      <p class="muted">Ovládání je chráněné heslem. Heslo ověřuje server bota a není uložené ve veřejných souborech webu.</p>
+      <form id="loginForm" class="player-login-form">
+        <label for="controlPassword">Přístupové heslo</label>
+        <input id="controlPassword" name="password" type="password" autocomplete="current-password" required maxlength="200" placeholder="Zadej přístupové heslo">
+        <button class="btn primary" id="loginButton" type="submit">Přihlásit se <span>→</span></button>
+      </form>
+      <p class="player-message" id="loginMessage" role="status" aria-live="polite"></p>
+    </div>
+
+    <div id="playerApp" hidden>
+      <div class="player-now">
+        <div class="player-now-main">
+          <div class="player-now-label"><span class="pulse"></span><span id="modeLabel">PŘEHRÁVAČ</span></div>
+          <h3 id="currentTitle">Zatím nic nehraje</h3>
+          <p id="currentAuthor" class="muted">Přehraj skladbu nebo vyber rádio.</p>
+          <p id="voiceInfo" class="player-voice-info">Discord hlasový kanál</p>
+        </div>
+        <button class="player-logout" id="logoutButton" type="button">Odhlásit</button>
+      </div>
+
+      <div class="player-grid">
+        <section class="player-module">
+          <div class="eyebrow">YOUTUBE MUSIC</div>
+          <h3>Přehrát skladbu</h3>
+          <form id="playForm" class="player-play-form">
+            <label for="trackQuery">Název skladby nebo YouTube odkaz</label>
+            <div class="player-input-row">
+              <input id="trackQuery" name="query" type="text" maxlength="200" required placeholder="Např. The Weeknd – Blinding Lights">
+              <button class="btn primary" id="playButton" type="submit">Přehrát</button>
+            </div>
+          </form>
+          <p class="player-help">Vyhledání názvu přehraje nejlepší nalezený výsledek. Skladba se zařadí do fronty.</p>
+
+          <div class="player-separator"></div>
+
+          <div class="eyebrow">LIVE RADIO</div>
+          <h3>Vybrat rádiovou stanici</h3>
+          <form id="radioForm" class="player-radio-form">
+            <label for="stationSelect">Rádio</label>
+            <div class="player-input-row">
+              <select id="stationSelect" name="station">
+                <option value="evropa2">Evropa 2</option>
+              </select>
+              <button class="btn secondary" id="radioButton" type="submit">Spustit rádio</button>
+            </div>
+          </form>
+
+          <div class="player-controls">
+            <button class="player-control" id="pauseButton" type="button" disabled>Ⅱ <span>Pauza</span></button>
+            <button class="player-control" id="resumeButton" type="button" disabled>▶ <span>Pokračovat</span></button>
+            <button class="player-control" id="skipButton" type="button" disabled>» <span>Přeskočit</span></button>
+            <button class="player-control danger" id="stopButton" type="button" disabled>■ <span>Zastavit</span></button>
+          </div>
+        </section>
+
+        <section class="player-module player-queue-module">
+          <div class="player-queue-head">
+            <div>
+              <div class="eyebrow">UP NEXT</div>
+              <h3>Fronta skladeb</h3>
+            </div>
+            <span class="queue-count" id="queueCount">0</span>
+          </div>
+          <ol class="player-queue" id="queueList">
+            <li class="queue-empty">Fronta je zatím prázdná.</li>
+          </ol>
+          <p class="player-help">Fronta se sdílí s přehráváním ovládaným příkazy na Discordu.</p>
+        </section>
+      </div>
+      <p class="player-message" id="playerMessage" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section class="player-footnote">
+    <span>✦</span>
+    <p>Web je dálkový ovladač. Pro poslech musí být OÁZA PLAYER připojený do nastaveného hlasového kanálu na Discordu.</p>
+  </section>
+</main>
+
+<footer>
+  <a class="brand" href="index.html"><span class="brand-mark">✦</span> OÁZA HUB</a>
+  <span>OÁZA PLAYER – webový přehrávač</span>
+  <a href="index.html">Zpět na hlavní stránku ↑</a>
+</footer>
+</body>
+</html>
