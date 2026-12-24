@@ -3,6 +3,7 @@
 
   const API_BASE = "https://j2z3k0qhnw.apps.bot-hosting.cloud";
   const TOKEN_KEY = "oazaPlayerSession";
+  const USER_KEY = "oazaPlayerUser";
   const $ = (id) => document.getElementById(id);
 
   const loginView = $("loginView");
@@ -60,11 +61,71 @@
     if (!response.ok) {
       if (response.status === 401 && useToken) {
         sessionStorage.removeItem(TOKEN_KEY);
-        showLogin("Přihlášení vypršelo. Přihlas se znovu.");
+        sessionStorage.removeItem(USER_KEY);
+        showLogin("Přihlášení vypršelo. Přihlas se znovu přes Discord.");
       }
       throw new Error(data.error || "Požadavek se nepodařilo dokončit (" + response.status + ").");
     }
     return data;
+  }
+
+  function getOAuthErrorMessage(code) {
+    const messages = {
+      cancelled: "Přihlášení přes Discord bylo zrušeno.",
+      state: "Ověření přihlášení se nezdařilo. Zkus to znovu.",
+      issuer: "Přihlášení nepocházelo z Discordu.",
+      oauth: "Discord přihlášení se nepodařilo. Zkus to znovu.",
+      profile: "Nepodařilo se načíst Discord profil.",
+      guild_config: "Bot nemá správně nastavený Discord server pro ověření členství.",
+      not_member: "Pro použití OÁZA PLAYER se nejdřív připoj na náš Discord server."
+    };
+    return messages[code] || "Přihlášení se nepodařilo. Zkus to znovu.";
+  }
+
+  async function completeDiscordRedirect() {
+    const currentUrl = new URL(window.location.href);
+    const code = currentUrl.searchParams.get("discord_code");
+    const error = currentUrl.searchParams.get("discord_error");
+
+    if (!code && !error) return false;
+
+    currentUrl.searchParams.delete("discord_code");
+    currentUrl.searchParams.delete("discord_error");
+    window.history.replaceState({}, document.title, currentUrl.pathname + currentUrl.hash);
+
+    if (error) {
+      showLogin(getOAuthErrorMessage(error));
+      return true;
+    }
+
+    try {
+      setMessage(loginMessage, "Ověřuji přihlášení přes Discord…");
+      const result = await request("/api/auth/exchange", {
+        method: "POST",
+        body: { code }
+      }, false);
+
+      sessionStorage.setItem(TOKEN_KEY, result.token);
+      if (result.user) sessionStorage.setItem(USER_KEY, JSON.stringify(result.user));
+      showPlayer();
+      return true;
+    } catch (requestError) {
+      showLogin(requestError.message);
+      return true;
+    }
+  }
+
+  function showLoggedInUser() {
+    const target = $("loggedInAs");
+    if (!target) return;
+    try {
+      const user = JSON.parse(sessionStorage.getItem(USER_KEY) || "null");
+      target.textContent = user?.displayName
+        ? "Přihlášen jako " + user.displayName + " přes Discord"
+        : "";
+    } catch {
+      target.textContent = "";
+    }
   }
 
   function renderQueue(items) {
@@ -134,6 +195,7 @@
     $("voiceInfo").textContent = status.voiceChannel
       ? "Discord: " + status.voiceChannel
       : "Zvuk se přehrává v nastaveném hlasovém kanálu Discordu.";
+    showLoggedInUser();
 
     $("pauseButton").disabled = !status.playing || status.paused;
     $("resumeButton").disabled = !status.paused;
@@ -170,36 +232,6 @@
     await refreshStatus();
   }
 
-  loginForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    if (busy) return;
-    const password = $("controlPassword").value;
-    if (!password) return;
-
-    busy = true;
-    loginButton.disabled = true;
-    loginButton.textContent = "Přihlašuji…";
-    setMessage(loginMessage, "");
-
-    try {
-      const result = await request("/api/auth/login", {
-        method: "POST",
-        body: { password }
-      }, false);
-      sessionStorage.setItem(TOKEN_KEY, result.token);
-      $("controlPassword").value = "";
-      setMessage(loginMessage, "");
-      showPlayer();
-    } catch (error) {
-      setMessage(loginMessage, error.message, true);
-    } finally {
-      busy = false;
-      loginButton.disabled = false;
-      loginButton.innerHTML = 'Přihlásit se <span>→</span>';
-    }
-    if (sessionStorage.getItem(TOKEN_KEY)) await refreshStatus();
-  });
-
   $("playForm").addEventListener("submit", async (event) => {
     event.preventDefault();
     const query = $("trackQuery").value.trim();
@@ -221,13 +253,22 @@
   $("logoutButton").addEventListener("click", async () => {
     try { await request("/api/auth/logout", { method: "POST", body: {} }); } catch {}
     sessionStorage.removeItem(TOKEN_KEY);
+    sessionStorage.removeItem(USER_KEY);
     showLogin("Byl(a) jsi odhlášen(a).");
   });
 
-  if (sessionStorage.getItem(TOKEN_KEY)) {
-    showPlayer();
-    refreshStatus();
-  } else {
-    showLogin();
-  }
+  (async () => {
+    const handledOAuthRedirect = await completeDiscordRedirect();
+    if (handledOAuthRedirect) {
+      if (sessionStorage.getItem(TOKEN_KEY)) await refreshStatus();
+      return;
+    }
+
+    if (sessionStorage.getItem(TOKEN_KEY)) {
+      showPlayer();
+      await refreshStatus();
+    } else {
+      showLogin();
+    }
+  })();
 })();
