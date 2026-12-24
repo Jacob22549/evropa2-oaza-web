@@ -58,6 +58,26 @@
         <button class="player-logout" id="logoutButton" type="button">Odhlásit</button>
       </div>
 
+      <section class="player-module player-selection">
+        <div class="eyebrow">SERVER & VOICE CHANNEL</div>
+        <h3>Kde chceš přehrávat?</h3>
+        <div class="player-select-grid">
+          <div class="player-field">
+            <label for="guildSelect">Discord server</label>
+            <select id="guildSelect" aria-label="Discord server">
+              <option value="">Načítám servery…</option>
+            </select>
+          </div>
+          <div class="player-field">
+            <label for="channelSelect">Hlasový kanál</label>
+            <select id="channelSelect" aria-label="Hlasový kanál" disabled>
+              <option value="">Nejdřív vyber server</option>
+            </select>
+          </div>
+        </div>
+        <p class="player-help">Zobrazí se servery, kde jsi členem a kde je OÁZA PLAYER přidaný. Hlasové kanály se filtrují podle oprávnění.</p>
+      </section>
+
       <div class="player-grid">
         <section class="player-module">
           <div class="eyebrow">YOUTUBE MUSIC</div>
