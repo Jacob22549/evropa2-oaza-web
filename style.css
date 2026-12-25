@@ -1314,3 +1314,20 @@ body:has(#about:target)::after {
 @media(max-width:760px) {
   .player-select-grid { grid-template-columns: 1fr; }
 }
+
+
+/* OÁZA official logo */
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+.brand-logo {
+  display: block;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  object-fit: cover;
+  border-radius: 9px;
+  box-shadow: 0 0 18px #ee344433;
+}
