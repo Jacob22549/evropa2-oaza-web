@@ -335,8 +335,20 @@
     busy = true;
     setMessage(playerMessage, "Provádím požadavek…");
     try {
-      await request(path, { method: "POST", body: payload });
-      setMessage(playerMessage, successMessage || "Hotovo.");
+      const result = await request(path, { method: "POST", body: payload });
+      if (path === "/api/control/play") {
+        if (result.isPlaylist) {
+          const label = result.playlistName || result.title || "YouTube playlist";
+          setMessage(
+            playerMessage,
+            `Playlist „${label}“ přidán do fronty (${result.addedCount || 0} skladeb).`
+          );
+        } else {
+          setMessage(playerMessage, `Přidáno do přehrávání: ${result.title || body.query || "skladba"}.`);
+        }
+      } else {
+        setMessage(playerMessage, successMessage || "Hotovo.");
+      }
     } catch (error) {
       setMessage(playerMessage, error.message, true);
     } finally {
